@@ -1,8 +1,9 @@
 {
   "expo": {
-    "name": "Sparkle.Ai",
+    "name": "Sparkle.Ai - Dating & Matrimony",
     "slug": "sparkle-ai",
     "version": "1.0.0",
+    "description": "Find your perfect match with Sparkle.Ai - A modern dating and matrimony platform",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,17 +16,21 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sparkleai.dating"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.sparkleai.dating"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }
-

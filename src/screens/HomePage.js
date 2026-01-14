@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -6,260 +6,386 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  RefreshControl,
+  FlatList,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons, MaterialIcons, Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
 
-export default function HomePage() {
+export default function HomePage({ navigation }) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 1500);
+  }, []);
+
+  const quickActions = [
+    { id: '1', title: 'Discover', icon: 'people', color: ['#FF6B35', '#F7931E'], onPress: () => navigation?.navigate('Profiles') },
+    { id: '2', title: 'Matches', icon: 'heart', color: ['#FF6B35', '#FFB84D'], onPress: () => navigation?.navigate('Matches') },
+    { id: '3', title: 'Messages', icon: 'chatbubbles', color: ['#F7931E', '#FFB84D'], onPress: () => navigation?.navigate('Chat') },
+    { id: '4', title: 'Profile', icon: 'person', color: ['#FF6B35', '#F7931E'], onPress: () => navigation?.navigate('Settings') },
+  ];
+
+  const recentActivity = [
+    { id: '1', title: 'New Match!', subtitle: 'Sarah liked your profile', time: '2 hours ago', icon: 'heart' },
+    { id: '2', title: 'Message Received', subtitle: 'Emily sent you a message', time: '1 day ago', icon: 'chatbubbles' },
+    { id: '3', title: 'Profile View', subtitle: 'Someone viewed your profile', time: '3 days ago', icon: 'eye' },
+  ];
+
+  const renderQuickAction = ({ item }) => {
+    const IconComponent = item.iconType === 'MaterialIcons' 
+      ? MaterialIcons 
+      : item.iconType === 'Feather' 
+      ? Feather 
+      : Ionicons;
+
+    return (
+      <TouchableOpacity
+        style={styles.actionCard}
+        onPress={item.onPress}
+        activeOpacity={0.8}
+      >
+        <LinearGradient
+          colors={item.color}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.actionCardGradient}
+        >
+          <View style={styles.actionCardContent}>
+            <View style={styles.actionIconContainer}>
+              <IconComponent name={item.icon} size={32} color="#FFFFFF" />
+            </View>
+            <View style={styles.actionCardOverlay}>
+              <TouchableOpacity style={styles.actionMenuButton}>
+                <Ionicons name="ellipsis-vertical" size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.actionCardTitle}>{item.title}</Text>
+          </View>
+        </LinearGradient>
+      </TouchableOpacity>
+    );
+  };
+
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header Section */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.greeting}>Hello! 👋</Text>
-          <Text style={styles.userName}>Welcome to Sparkle.Ai</Text>
-        </View>
-        <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>SA</Text>
-          </View>
-        </View>
-      </View>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#FF6B35']}
+            tintColor="#FF6B35"
+          />
+        }
+      >
+        {/* Header Section with Illustration */}
+        <View style={styles.headerSection}>
+          <LinearGradient
+            colors={['#FF6B35', '#F7931E', '#FFB84D']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.headerGradient}
+          >
+            {/* Decorative shapes */}
+            <View style={styles.decorativeShape1} />
+            <View style={styles.decorativeShape2} />
+            <View style={styles.decorativeShape3} />
+            
+            {/* Header content */}
+            <View style={styles.headerContent}>
+              <TouchableOpacity style={styles.searchButton}>
+                <Ionicons name="search" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+              
+              <View style={styles.headerTextContainer}>
+                <Text style={styles.headerGreeting}>Find Your Perfect Match! 💕</Text>
+                <Text style={styles.headerTitle}>Sparkle.Ai - Dating & Matrimony</Text>
+              </View>
 
-      {/* Hero Card */}
-      <View style={styles.heroCard}>
-        <Text style={styles.heroTitle}>Discover Amazing Features</Text>
-        <Text style={styles.heroSubtitle}>
-          Your personal AI assistant is ready to help you with anything you need.
-        </Text>
-        <TouchableOpacity style={styles.heroButton}>
-          <Text style={styles.heroButtonText}>Get Started</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Quick Actions */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <View style={styles.actionsGrid}>
-          <TouchableOpacity style={styles.actionCard}>
-            <View style={[styles.actionIcon, { backgroundColor: '#FF6B6B' }]}>
-              <Text style={styles.actionIconText}>💬</Text>
+              <View style={styles.headerAvatarContainer}>
+                <View style={styles.headerAvatar}>
+                  <Text style={styles.headerAvatarText}>SA</Text>
+                </View>
+              </View>
             </View>
-            <Text style={styles.actionLabel}>Chat</Text>
-          </TouchableOpacity>
+          </LinearGradient>
+        </View>
 
-          <TouchableOpacity style={styles.actionCard}>
-            <View style={[styles.actionIcon, { backgroundColor: '#4ECDC4' }]}>
-              <Text style={styles.actionIconText}>📝</Text>
+        {/* Quick Actions Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Quick Actions</Text>
+            <Text style={styles.sectionSubtitle}>Find your perfect match</Text>
+          </View>
+          <FlatList
+            data={quickActions}
+            renderItem={renderQuickAction}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.actionsList}
+          />
+        </View>
+
+        {/* Recent Activity Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Activity</Text>
+            <Text style={styles.sectionSubtitle}>Your latest updates</Text>
+          </View>
+          {recentActivity.map((activity) => (
+            <TouchableOpacity
+              key={activity.id}
+              style={styles.activityCard}
+              activeOpacity={0.7}
+            >
+              <View style={styles.activityIconContainer}>
+                <Ionicons name={activity.icon} size={24} color="#FF6B35" />
+              </View>
+              <View style={styles.activityContent}>
+                <Text style={styles.activityTitle}>{activity.title}</Text>
+                <Text style={styles.activitySubtitle}>{activity.subtitle}</Text>
+                <Text style={styles.activityTime}>{activity.time}</Text>
+              </View>
+              <TouchableOpacity style={styles.activityMenuButton}>
+                <Ionicons name="ellipsis-vertical" size={20} color="#999999" />
+              </TouchableOpacity>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Stats Section */}
+        <View style={styles.section}>
+          <View style={styles.statsContainer}>
+            <View style={styles.statCard}>
+              <View style={styles.statIconContainer}>
+                <Ionicons name="people" size={28} color="#FF6B35" />
+              </View>
+              <Text style={styles.statNumber}>128</Text>
+              <Text style={styles.statLabel}>Matches</Text>
             </View>
-            <Text style={styles.actionLabel}>Notes</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard}>
-            <View style={[styles.actionIcon, { backgroundColor: '#95E1D3' }]}>
-              <Text style={styles.actionIconText}>🎨</Text>
+            <View style={styles.statCard}>
+              <View style={styles.statIconContainer}>
+                <Ionicons name="heart" size={28} color="#FF6B35" />
+              </View>
+              <Text style={styles.statNumber}>42</Text>
+              <Text style={styles.statLabel}>Likes</Text>
             </View>
-            <Text style={styles.actionLabel}>Create</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard}>
-            <View style={[styles.actionIcon, { backgroundColor: '#F38181' }]}>
-              <Text style={styles.actionIconText}>⚙️</Text>
+            <View style={styles.statCard}>
+              <View style={styles.statIconContainer}>
+                <Ionicons name="chatbubbles" size={28} color="#FF6B35" />
+              </View>
+              <Text style={styles.statNumber}>86</Text>
+              <Text style={styles.statLabel}>Messages</Text>
             </View>
-            <Text style={styles.actionLabel}>Settings</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Recent Activity */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Activity</Text>
-        <View style={styles.activityCard}>
-          <View style={styles.activityIcon}>
-            <Text style={styles.activityIconText}>✨</Text>
-          </View>
-          <View style={styles.activityContent}>
-            <Text style={styles.activityTitle}>New Feature Available</Text>
-            <Text style={styles.activityTime}>2 hours ago</Text>
           </View>
         </View>
-
-        <View style={styles.activityCard}>
-          <View style={styles.activityIcon}>
-            <Text style={styles.activityIconText}>📊</Text>
-          </View>
-          <View style={styles.activityContent}>
-            <Text style={styles.activityTitle}>Weekly Report Ready</Text>
-            <Text style={styles.activityTime}>1 day ago</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Stats Section */}
-      <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>128</Text>
-          <Text style={styles.statLabel}>Tasks</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>42</Text>
-          <Text style={styles.statLabel}>Completed</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>86</Text>
-          <Text style={styles.statLabel}>In Progress</Text>
-        </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#F5F5F5',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F5F5F5',
   },
-  header: {
+  scrollContent: {
+    paddingBottom: 20,
+  },
+  headerSection: {
+    height: 200,
+    marginBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: 'hidden',
+  },
+  headerGradient: {
+    flex: 1,
+    position: 'relative',
+  },
+  decorativeShape1: {
+    position: 'absolute',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    top: -50,
+    left: -30,
+  },
+  decorativeShape2: {
+    position: 'absolute',
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    top: 20,
+    right: -20,
+  },
+  decorativeShape3: {
+    position: 'absolute',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    bottom: -30,
+    left: width * 0.3,
+  },
+  headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
-    backgroundColor: '#ffffff',
-  },
-  headerContent: {
+    paddingTop: 20,
+    paddingBottom: 30,
     flex: 1,
   },
-  greeting: {
+  searchButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  headerTextContainer: {
+    flex: 1,
+    marginLeft: 16,
+  },
+  headerGreeting: {
     fontSize: 16,
-    color: '#666',
+    color: 'rgba(255, 255, 255, 0.9)',
     marginBottom: 4,
   },
-  userName: {
+  headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#FFFFFF',
   },
-  avatarContainer: {
-    marginLeft: 10,
+  headerAvatarContainer: {
+    marginLeft: 16,
   },
-  avatar: {
+  headerAvatar: {
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#6366F1',
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
   },
-  avatarText: {
-    color: '#ffffff',
+  headerAvatarText: {
+    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
   },
-  heroCard: {
-    margin: 20,
-    padding: 24,
-    borderRadius: 16,
-    backgroundColor: '#6366F1',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  heroTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#ffffff',
-    marginBottom: 8,
-  },
-  heroSubtitle: {
-    fontSize: 16,
-    color: '#E0E7FF',
-    marginBottom: 20,
-    lineHeight: 22,
-  },
-  heroButton: {
-    backgroundColor: '#ffffff',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-  },
-  heroButtonText: {
-    color: '#6366F1',
-    fontSize: 16,
-    fontWeight: '600',
-  },
   section: {
-    paddingHorizontal: 20,
     marginBottom: 24,
+    paddingHorizontal: 20,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
+  sectionHeader: {
     marginBottom: 16,
   },
-  actionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333333',
+    marginBottom: 4,
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#999999',
+  },
+  actionsList: {
+    paddingRight: 20,
   },
   actionCard: {
-    width: (width - 60) / 2,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    width: 160,
+    height: 180,
+    marginRight: 16,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#FF6B35',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
   },
-  actionIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+  actionCardGradient: {
+    flex: 1,
+    borderRadius: 20,
+  },
+  actionCardContent: {
+    flex: 1,
+    padding: 16,
+    justifyContent: 'space-between',
+  },
+  actionIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  actionIconText: {
-    fontSize: 28,
+  actionCardOverlay: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
   },
-  actionLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
+  actionMenuButton: {
+    width: 32,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionCardTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginTop: 'auto',
   },
   activityCard: {
     flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 107, 53, 0.1)',
   },
-  activityIcon: {
+  activityIconContainer: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: 'rgba(255, 107, 53, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
-  },
-  activityIconText: {
-    fontSize: 24,
   },
   activityContent: {
     flex: 1,
@@ -267,43 +393,54 @@ const styles = StyleSheet.create({
   activityTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: '#333333',
+    marginBottom: 4,
+  },
+  activitySubtitle: {
+    fontSize: 14,
+    color: '#666666',
     marginBottom: 4,
   },
   activityTime: {
     fontSize: 12,
-    color: '#999',
+    color: '#999999',
+  },
+  activityMenuButton: {
+    padding: 8,
   },
   statsContainer: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    marginBottom: 30,
     justifyContent: 'space-between',
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
     alignItems: 'center',
     marginHorizontal: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 107, 53, 0.1)',
+  },
+  statIconContainer: {
+    marginBottom: 8,
   },
   statNumber: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#6366F1',
+    color: '#FF6B35',
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#666',
+    color: '#666666',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+    fontWeight: '600',
   },
 });
-
